@@ -8,7 +8,7 @@ The site is plain HTML, CSS and JavaScript in German and English. There is no bu
 
 | Path | Content |
 |---|---|
-| `index.html` | Redirect to `/de/` |
+| `index.html` | English landing page; browsers preferring German are redirected to `/de/` by `assets/js/lang-redirect.js` |
 | `de/`, `en/` | Farewell pages |
 | `archiv/`, `archive/` | Chronicle (DE, EN) |
 | `galerie/`, `gallery/` | Photo gallery (DE, EN), `noindex`; both use the images in `galerie/img/` |
