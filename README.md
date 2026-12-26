@@ -21,7 +21,7 @@ The site is plain HTML, CSS and JavaScript in German and English. There is no bu
 | `assets/js/site.js` | Header, footer and click-to-load YouTube videos |
 | `assets/js/gallery.js` | Lightbox for the gallery and the photo strip on the farewell pages |
 | `wp-content/uploads/Satzung-V3.pdf` | Statutes, kept at their original URL |
-| `CNAME`, `.nojekyll`, `robots.txt`, `sitemap.xml` | Hosting and search engine files |
+| `.nojekyll`, `robots.txt`, `sitemap.xml` | Hosting and search engine files |
 
 Header and footer are custom elements. Every page also contains a static version of both, so all content works without JavaScript. A menu change therefore goes into `site.js` **and** into the `<site-header>` or `<site-footer>` of every page.
 
@@ -36,7 +36,7 @@ Open <http://localhost:8088/>. Links are relative, so the site also works under 
 ## Deployment
 
 1. In the repository, open **Settings → Pages** and choose **Deploy from a branch**, branch `main`, folder `/ (root)`.
-2. Set the custom domain to `www.hackerstolz.de`. It must match the `CNAME` file.
+2. When you are ready to switch the domain: set the custom domain to `www.hackerstolz.de` in the Pages settings and commit a `CNAME` file containing `www.hackerstolz.de`. While no `CNAME` exists, the site is served at `https://<user>.github.io/<repo>/`.
 3. Point the DNS records to GitHub Pages as described in [GitHub's documentation](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site). Leave the MX records alone, otherwise email stops working.
 4. Once GitHub has issued the certificate, turn on **Enforce HTTPS**.
 
