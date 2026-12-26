@@ -372,6 +372,7 @@ main > .contact-formal, main > .contact-people { max-width: none; }
 
 .people {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: 1.25rem;
   margin: 1.75rem 0 0;
   padding: 0;
@@ -424,14 +425,6 @@ main > .contact-formal, main > .contact-people { max-width: none; }
 }
 .icon-links a:hover { border-color: var(--accent); background: var(--accent); color: var(--bg); }
 .icon-links a:focus-visible { border-radius: 50%; }
-@media (min-width: 48rem) {
-  .people { grid-template-columns: 1fr 1fr; }
-}
-@media (min-width: 60rem) {
-  .person { flex-direction: row; gap: 1.75rem; padding: 2rem; text-align: left; }
-  .icon-links { justify-content: flex-start; }
-}
-
 @media print {
   site-header nav, .toc, .skip-link { display: none; }
 }
