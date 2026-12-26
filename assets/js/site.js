@@ -1,24 +1,28 @@
 // Header and footer as light-DOM custom elements. Each page ships a static
 // fallback inside the elements, so everything stays reachable without JS.
 
+// The script lives in <root>/assets/js/, so two levels up is the site root
+// (works at the domain root and under a project path such as /hackerstolz-legacy/).
+const ROOT = new URL('../../', import.meta.url).pathname;
+
 const TEXT = {
   de: {
-    home: '/de/',
+    home: 'de/',
     navLabel: 'Hauptmenü',
-    nav: [['/de/', 'Abschied'], ['/archiv/', 'Archiv'], ['/galerie/', 'Galerie'], ['/kontakt/', 'Kontakt']],
-    legal: [['/impressum/', 'Impressum'], ['/datenschutzerklaerung/', 'Datenschutz']],
+    nav: [['de/', 'Abschied'], ['archiv/', 'Archiv'], ['galerie/', 'Galerie'], ['kontakt/', 'Kontakt']],
+    legal: [['impressum/', 'Impressum'], ['datenschutzerklaerung/', 'Datenschutz']],
     other: ['en', 'English'],
-    otherHome: '/en/',
+    otherHome: 'en/',
     note: 'Hackerstolz e.V. i.L., Mannheim',
     playVideo: 'YouTube-Video abspielen',
   },
   en: {
-    home: '/en/',
+    home: 'en/',
     navLabel: 'Main menu',
-    nav: [['/en/', 'Farewell'], ['/archive/', 'Archive'], ['/gallery/', 'Gallery'], ['/contact/', 'Contact']],
-    legal: [['/legal-notice/', 'Legal notice'], ['/privacy-policy/', 'Privacy policy']],
+    nav: [['en/', 'Farewell'], ['archive/', 'Archive'], ['gallery/', 'Gallery'], ['contact/', 'Contact']],
+    legal: [['legal-notice/', 'Legal notice'], ['privacy-policy/', 'Privacy policy']],
     other: ['de', 'Deutsch'],
-    otherHome: '/de/',
+    otherHome: 'de/',
     note: 'Hackerstolz e.V. i.L. (in liquidation), Mannheim',
     playVideo: 'Play YouTube video',
   },
@@ -28,18 +32,20 @@ const text = TEXT[document.documentElement.lang === 'en' ? 'en' : 'de'];
 const path = location.pathname.replace(/index\.html$/, '');
 
 const items = (links) => links.map(([href, label, hreflang]) => {
-  const current = href === path ? ' aria-current="page"' : '';
+  const full = ROOT + href;
+  const current = full === path ? ' aria-current="page"' : '';
   const language = hreflang ? ` hreflang="${hreflang}"` : '';
-  return `<li><a href="${href}"${language}${current}>${label}</a></li>`;
+  return `<li><a href="${full}"${language}${current}>${label}</a></li>`;
 }).join('');
 
 customElements.define('site-header', class extends HTMLElement {
   connectedCallback() {
     const [lang, label] = text.other;
-    const href = this.getAttribute('alt-href') ?? text.otherHome;
+    const alt = this.getAttribute('alt-href');
+    const href = alt ? new URL(alt, location.href).pathname : ROOT + text.otherHome;
     this.innerHTML = `
-      <a class="brand" href="${text.home}">
-        <img class="logo" src="/assets/img/hackerstolz-duo-small.png" width="74" height="45" alt="">
+      <a class="brand" href="${ROOT}${text.home}">
+        <img class="logo" src="${ROOT}assets/img/hackerstolz-duo-small.png" width="74" height="45" alt="">
         Hackerstolz e.V.
       </a>
       <nav aria-label="${text.navLabel}">

@@ -31,7 +31,7 @@ Header and footer are custom elements. Every page also contains a static version
 python3 -m http.server 8088
 ```
 
-Open <http://localhost:8088/>. Links are root-absolute, so opening the files directly does not work, and neither does hosting under a subpath such as `<user>.github.io/<repo>/`. The Python server shows its own error page; open `/404.html` to see ours.
+Open <http://localhost:8088/>. Links are relative, so the site also works under a subpath such as `https://<user>.github.io/<repo>/`. The Python server shows its own error page; `/404.html` uses root-absolute paths and is styled only at the domain root.
 
 ## Deployment
 

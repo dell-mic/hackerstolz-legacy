@@ -9,7 +9,7 @@ Binding rules for anyone, human or AI, who changes this repository. `README.md` 
 - **Content works without JavaScript.** Text and images are in the HTML, gallery items link to the large image, and videos link to YouTube. JavaScript only enhances.
 - **One stylesheet**, `assets/css/site.css`, with system fonts, light and dark mode. No inline styles or scripts: the Content Security Policy blocks them.
 - **Keep the CSP** (`default-src 'self'`) on every page, including stubs. Only pages with videos add `frame-src https://www.youtube-nocookie.com`.
-- **Use root-absolute paths** (`/assets/…`). `404.html` is served at any depth.
+- **Use relative links** without a leading slash (`../assets/…`, computed from the page depth), so the site works at the domain root and under a project path. `site.js` derives the site root from `import.meta.url`. Exception: `404.html` keeps root-absolute paths because it is served at any depth, so it is styled only at the domain root.
 - **Bump versions.** When a CSS or JS file changes, raise its `?v=YYYY-MM-DD` in every HTML file, with the same value everywhere.
 
 ## Pages
