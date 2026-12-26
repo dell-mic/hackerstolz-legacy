@@ -399,8 +399,6 @@ main > .contact-formal, main > .contact-people { max-width: none; }
   border-radius: 50%;
 }
 .portrait img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* This file has a white frame and shadow around the round photo: zoom past it */
-.portrait-zoom img { transform: scale(1.5) translate(6%, 6%); }
 .person h3 { margin: 0 0 .9rem; font-size: 1.35rem; }
 .icon-links {
   display: flex;
