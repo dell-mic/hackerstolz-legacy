@@ -19,6 +19,7 @@ Binding rules for anyone, human or AI, who changes this repository. `README.md` 
 - **Do not rename or remove `id`s** in `archiv/`, `de/` or `en/` without checking the redirect stubs that point to them.
 - **Keep the stubs.** Canonical, `refresh` target and visible link must match. Old author and category URLs return 404 on purpose.
 - **`sitemap.xml`** lists indexable pages only: no stubs, no `404.html`, no gallery (`noindex`).
+- **The root `index.html` is the English landing page, not a redirect stub.** `assets/js/lang-redirect.js` sends browsers whose primary language starts with `de` to `/de/`; everyone else stays on English. Without JavaScript the English page remains usable and links to Deutsch. Keep `/en/` as the English canonical page.
 - **Accessibility:** WCAG AA contrast, visible focus, full keyboard use, useful `alt` texts (empty if decorative), no skipped heading levels, `lang` on passages in another language.
 
 ## Content
@@ -43,20 +44,30 @@ Run the site locally (`python3 -m http.server 8088`) and check:
 
    ```sh
    python3 - <<'PY'
-   import re, pathlib
-   html = {p: p.read_text() for p in pathlib.Path('.').rglob('*.html')}
+   import re, pathlib, posixpath
+   files = {p.as_posix() for p in pathlib.Path('.').rglob('*') if p.is_file()}
+   html = {p.as_posix(): p.read_text() for p in pathlib.Path('.').rglob('*.html')}
    for page, text in html.items():
-       refs = re.findall(r'(?:href|src|alt-href)="([/#][^"]*)"', text)
-       refs += re.findall(r'url=(/[^"]*)"', text)
-       refs += [c.split()[0] for s in re.findall(r'srcset="([^"]*)"', text) for c in s.split(',')]
+       refs = re.findall(r'(?:href|src|alt-href)="([^"]*)"', text)
+       refs += re.findall(r'url=([^"#]*)', text)
+       refs += [c.split()[0] for s in re.findall(r'srcset="([^"]*)"', text) for c in s.split(',') if c.strip()]
        for ref in refs:
+           if not ref or ref.startswith(('http', 'mailto:', 'data:', '//')):
+               continue
            path, _, anchor = ref.partition('#')
            path = path.split('?')[0]
-           target = pathlib.Path('.' + path) if path else page
+           if not path:
+               continue
+           if path.startswith('/'):
+               target = posixpath.normpath(path.lstrip('/'))
+           else:
+               target = posixpath.normpath(posixpath.join(posixpath.dirname(page), path))
            if path.endswith('/'):
-               target /= 'index.html'
-           if not target.is_file() or (anchor and f'id="{anchor}"' not in html.get(target, '')):
+               target = posixpath.join(target, 'index.html')
+           if target not in files:
                print(page, '->', ref)
+           elif anchor and target in html and f'id="{anchor}"' not in html[target]:
+               print(page, '->', ref, 'missing anchor')
    PY
    ```
 
@@ -67,4 +78,4 @@ Run the site locally (`python3 -m http.server 8088`) and check:
 
 ## Deployment
 
-GitHub Pages publishes the root of `main`. Do not add workflows or other deployment branches. Do not commit or push unless you were asked to. Keep `CNAME` and `.nojekyll`.
+GitHub Pages publishes the root of `main` (Deploy from a branch, `/`), so every push goes live at https://dell-mic.github.io/hackerstolz-legacy/. Do not add workflows or other deployment branches. Do not commit or push unless you were asked to. Keep `.nojekyll`. Do not add `CNAME` until the custom domain `www.hackerstolz.de` is switched on purpose: while `CNAME` exists, GitHub Pages redirects the project URL to that domain.
