@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>Galerie – Hackerstolz e.V.</title>
+  <meta name="description" content="Fotos von Veranstaltungen von Hackerstolz e.V., sortiert nach Veranstaltung.">
+  <link rel="canonical" href="https://www.hackerstolz.de/galerie/">
+  <link rel="alternate" hreflang="de" href="https://www.hackerstolz.de/galerie/">
+  <link rel="alternate" hreflang="en" href="https://www.hackerstolz.de/gallery/">
+  <meta name="robots" content="noindex">
+  <script type="module" src="/assets/js/gallery.js?v=2026-12-28"></script>
+  <link rel="icon" href="/assets/img/favicon-32.jpg" sizes="32x32" type="image/jpeg">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.jpg">
+  <link rel="stylesheet" href="/assets/css/site.css?v=2026-12-28">
+  <script type="module" src="/assets/js/site.js?v=2026-12-28"></script>
+</head>
+<body>
+  <a class="skip-link" href="#inhalt">Zum Inhalt</a>
+  <site-header role="banner" alt-href="/gallery/">
+    <a class="brand" href="/de/">Hackerstolz e.V.</a>
+    <a href="/archiv/">Archiv</a>
+    <a href="/galerie/" aria-current="page">Galerie</a>
+    <a href="/kontakt/">Kontakt</a>
+    <a href="/gallery/" lang="en" hreflang="en">English</a>
+  </site-header>
+
+  <main id="inhalt">
+    <h1>Galerie</h1>
+    <p class="lead">Fotos aus der Zeit von Hackerstolz, sortiert nach Veranstaltung.</p>
+
+    <h2 id="startup-weekend">Startup Weekend Rhein-Neckar, 2015</h2>
+    <ul class="gallery">
+      <li><a href="/galerie/img/2015-startup-weekend/01-1600.webp" data-caption="Pitch beim Startup Weekend Rhein-Neckar, 2015">
+        <img src="/galerie/img/2015-startup-weekend/01-480.webp" width="480" height="320"
+             loading="lazy" decoding="async" alt="Ein Redner mit Mikrofon vor einem Publikum">
+      </a></li>
+    </ul>
+
+    <h2 id="workshop-2016">Workshop, 2016</h2>
+    <ul class="gallery">
+      <li><a href="/galerie/img/2016-workshop/01-800.webp" data-caption="Gemeinsam tüfteln bei einem Hackerstolz-Event">
+        <img src="/galerie/img/2016-workshop/01-480.webp" width="480" height="320"
+             loading="lazy" decoding="async" alt="Viele Menschen sitzen in einem hellen Raum an Laptops">
+      </a></li>
+    </ul>
+
+    <!--
+      WEITERE FOTOS EINFÜGEN: Pro Veranstaltung einen Block wie oben anlegen.
+
+      - Dateien: galerie/img/JJJJ-event/01-480.webp (Kachel) und 01-1600.webp (groß), ohne EXIF/GPS.
+      - width/height: die echten Maße der Kachel.
+      - alt: beschreiben, was zu sehen ist. Keine Namen ohne Einwilligung.
+      - data-caption: Bildunterschrift für die Großansicht, sonst wird alt angezeigt.
+    -->
+
+    <h2 id="widerspruch">Du bist auf einem Foto zu sehen?</h2>
+    <p>Wenn du ein Bild von dir hier nicht sehen möchtest, schreib an <a href="mailto:info@hackerstolz.de">info@hackerstolz.de</a>. Wir entfernen es dann.</p>
+
+    <dialog id="lightbox" aria-label="Bildansicht">
+      <p aria-live="polite"></p>
+      <div class="controls">
+        <button type="button" data-step="-1">Zurück</button>
+        <button type="button" data-step="1">Weiter</button>
+        <form method="dialog"><button type="submit">Schließen</button></form>
+      </div>
+    </dialog>
+  </main>
+
+  <site-footer role="contentinfo">
+    <a href="/impressum/">Impressum</a>
+    <a href="/datenschutzerklaerung/">Datenschutz</a>
+  </site-footer>
+</body>
+</html>

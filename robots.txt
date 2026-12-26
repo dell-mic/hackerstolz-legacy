@@ -1,0 +1,7 @@
+User-agent: *
+Disallow:
+
+User-agent: Googlebot-Image
+Disallow: /galerie/img/
+
+Sitemap: https://www.hackerstolz.de/sitemap.xml
