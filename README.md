@@ -19,7 +19,7 @@ The site is plain HTML, CSS and JavaScript in German and English. There is no bu
 | `2015/`, `2016/`, `about-de/`, `spenden/`, … | Redirect stubs for old URLs |
 | `assets/css/site.css` | The only stylesheet |
 | `assets/js/site.js` | Header, footer and click-to-load YouTube videos |
-| `assets/js/gallery.js` | Lightbox for the gallery and the photo strip on the farewell pages |
+| `assets/js/gallery.js` | Gallery: lightbox and marker for the current section |
 | `wp-content/uploads/Satzung-V3.pdf` | Statutes, kept at their original URL |
 | `.nojekyll`, `robots.txt`, `sitemap.xml` | Hosting and search engine files |
 
@@ -57,9 +57,9 @@ After any change to `site.css`, `site.js` or `gallery.js`, raise the `?v=YYYY-MM
    ffmpeg -i in.jpg -map_metadata -1 -vf "scale=1600:-2" -c:v libwebp -quality 78 galerie/img/2016-event/01-1600.webp
    ```
 
-3. Copy an existing `<li>` in `galerie/index.html` **and** `gallery/index.html`. Set `href`, `src`, the real `width` and `height` of the thumbnail, `alt` (what is visible) and `data-caption`.
+3. Copy an existing `<li>` in `galerie/index.html` **and** `gallery/index.html`. Set `href`, `src`, the real `width` and `height` of the thumbnail, `alt` (what is visible) and `data-caption`. A new event also needs an entry in the list of events (`.toc`) on both pages.
 
-To remove a photo, delete the files and all references, including the strips on `/de/` and `/en/`. The file stays in the Git history until the history is rewritten.
+To remove a photo, delete the files and all references, including the album links on `/`, `/de/` and `/en/`. The file stays in the Git history until the history is rewritten.
 
 ### Add a video
 
