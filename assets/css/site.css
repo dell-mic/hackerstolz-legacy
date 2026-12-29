@@ -349,6 +349,7 @@ h3:target, li:target { background: var(--surface); box-shadow: 0 0 0 .4rem var(-
 #lightbox img[data-offset="1"] { transform: translateX(1.5rem); }
 #lightbox img[data-offset="-1"] { transform: translateX(-1.5rem); }
 #lightbox img.shown { opacity: 1; transform: none; transition-duration: .24s; }
+#lightbox img.dragging { transition: none; will-change: transform; }
 
 /* Only visible when loading takes longer */
 #lightbox.loading::before {

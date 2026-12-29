@@ -108,23 +108,79 @@ if (dialog && links.length > 0) {
     if (!event.ctrlKey) event.preventDefault();
   }, { passive: false });
 
-  // Horizontal swipe with one finger; pinch-zoom and vertical moves are ignored
-  let start = null;
+  // Horizontal swipe with one finger: the image follows the finger; pinch-zoom and vertical moves are ignored
+  let swipe = null;
+
+  const snapBack = () => {
+    const image = current;
+    if (!image) return;
+    image.classList.remove('dragging');
+    requestAnimationFrame(() => {
+      image.style.transform = '';
+      image.style.opacity = '';
+    });
+  };
+
+  // Slides the current image out in the swipe direction, then shows the next one
+  const swipeOut = (direction) => {
+    const old = current;
+    if (!old) return;
+    current = null;
+    old.classList.remove('dragging');
+    old.style.transition = 'transform .22s cubic-bezier(.2, .7, .2, 1), opacity .22s ease';
+    old.getBoundingClientRect();
+    old.style.transform = `translateX(${direction * -100}vw)`;
+    old.style.opacity = '0';
+    afterTransition(old, () => old.remove());
+    show(index + direction, direction);
+  };
+
   dialog.addEventListener('touchstart', (event) => {
-    start = event.touches.length === 1 ? event.touches[0] : null;
+    if (event.touches.length !== 1 || event.target.closest('button')) { swipe = null; return; }
+    const touch = event.touches[0];
+    swipe = { x: touch.clientX, y: touch.clientY, time: performance.now(), active: false };
   }, { passive: true });
+
+  dialog.addEventListener('touchmove', (event) => {
+    if (!swipe || event.touches.length !== 1 || !current) return;
+    const touch = event.touches[0];
+    const dx = touch.clientX - swipe.x;
+    const dy = touch.clientY - swipe.y;
+    if (!swipe.active) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if (Math.abs(dy) > Math.abs(dx) * 1.2) { swipe = null; return; } // vertical: let the browser handle it
+      swipe.active = true;
+      current.classList.add('dragging');
+    }
+    event.preventDefault();
+    const progress = Math.min(Math.abs(dx) / dialog.clientWidth, 1);
+    current.style.transform = `translateX(${dx}px)`;
+    current.style.opacity = String(1 - progress * 0.45);
+  }, { passive: false });
+
   dialog.addEventListener('touchend', (event) => {
-    if (!start) return;
-    const dx = event.changedTouches[0].clientX - start.clientX;
-    const dy = event.changedTouches[0].clientY - start.clientY;
-    start = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    if (!swipe) return;
+    const state = swipe;
+    swipe = null;
+    if (!state.active) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - state.x;
+    const dy = touch.clientY - state.y;
+    const elapsed = performance.now() - state.time;
+    const far = Math.abs(dx) > dialog.clientWidth * 0.22 || (Math.abs(dx) > 36 && elapsed < 250);
+    if (far && Math.abs(dx) > Math.abs(dy) * 1.2) {
       justSwiped = true;
       setTimeout(() => { justSwiped = false; }, 350);
-      step(dx < 0 ? 1 : -1);
+      swipeOut(dx < 0 ? 1 : -1);
+    } else {
+      snapBack();
     }
   }, { passive: true });
-  dialog.addEventListener('touchcancel', () => { start = null; }, { passive: true });
+
+  dialog.addEventListener('touchcancel', () => {
+    if (swipe?.active) snapBack();
+    swipe = null;
+  }, { passive: true });
 
   dialog.addEventListener('close', () => {
     cancelPending();
