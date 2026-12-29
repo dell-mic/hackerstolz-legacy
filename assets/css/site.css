@@ -601,7 +601,8 @@ main > .contact-formal, main > .contact-people { max-width: none; }
 }
 .icon-links a:hover { border-color: var(--accent); background: var(--accent); color: var(--bg); }
 .icon-links a:focus-visible { border-radius: 50%; }
-/* Floating "back to top" button, added by site.js; desktop only */
+
+/* Floating "back to top" button, added by site.js; not on phones, not even in landscape */
 .to-top {
   position: fixed;
   right: max(1.25rem, env(safe-area-inset-right, 0px));
@@ -625,11 +626,17 @@ main > .contact-formal, main > .contact-people { max-width: none; }
   transform: translateY(.5rem);
   transition: opacity .18s ease, transform .18s ease, background-color .15s, border-color .15s, color .15s, visibility 0s .18s;
 }
-@media (min-width: 48rem) {
+@media (min-width: 48rem) and (min-height: 30rem) {
   .to-top { display: flex; }
 }
+/* No free margin beside the page yet: keep the footer links clear of the button */
+@media (min-width: 48rem) and (max-width: 76rem) and (min-height: 30rem) {
+  site-footer ul { margin-right: 3.75rem; }
+}
 .to-top.is-visible { visibility: visible; opacity: 1; pointer-events: auto; transform: none; transition-delay: 0s; }
-.to-top:hover { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+@media (hover: hover) {
+  .to-top:hover { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+}
 .to-top:focus-visible { border-radius: 50%; }
 
 @media print {

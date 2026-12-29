@@ -87,7 +87,11 @@ toggleToTop();
 toTop.addEventListener('click', () => {
   const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
-  document.querySelector('.skip-link')?.focus({ preventScroll: true });
+  // The button hides at the top, so the focus returns to the start of the page, as after loading:
+  // nothing is highlighted, and the next Tab reaches the skip link.
+  document.body.tabIndex = -1;
+  document.body.focus({ preventScroll: true });
+  document.body.removeAttribute('tabindex');
 });
 
 // Click-to-load YouTube. Without JS, each preview is a plain link to YouTube.
