@@ -419,6 +419,20 @@ h3:target, li:target { background: var(--surface); box-shadow: 0 0 0 .4rem var(-
   #lightbox [data-step="1"], #lightbox [type="submit"] { right: calc(1rem + env(safe-area-inset-right, 0px)); }
   #lightbox [type="submit"] { top: calc(1rem + env(safe-area-inset-top, 0px)); }
 }
+/* Phones in portrait: arrows sit in the bottom row, beside the caption */
+@media (max-width: 48rem) and (orientation: portrait) {
+  #lightbox [data-step] { top: auto; bottom: calc(.7rem + env(safe-area-inset-bottom, 0px)); }
+  #lightbox [data-step="-1"] { left: calc(.6rem + env(safe-area-inset-left, 0px)); }
+  #lightbox [data-step="1"] { right: calc(.6rem + env(safe-area-inset-right, 0px)); }
+  #lightbox p {
+    right: 4.5rem;
+    left: 4.5rem;
+    width: auto;
+    max-width: none;
+    bottom: calc(.95rem + env(safe-area-inset-bottom, 0px));
+    font-size: .95rem;
+  }
+}
 @media (hover: hover) {
   #lightbox button:hover { border-color: #f0a35a; background: rgba(20, 20, 20, .85); box-shadow: 0 0 0 1px #f0a35a; }
 }

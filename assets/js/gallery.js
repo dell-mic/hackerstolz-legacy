@@ -89,7 +89,10 @@ if (dialog && links.length > 0) {
     dialog.showModal();
   }));
 
+  let justSwiped = false;
+
   dialog.addEventListener('click', (event) => {
+    if (justSwiped) return; // a swipe over the edge must not close the lightbox
     const button = event.target.closest('[data-step]');
     if (button) step(Number(button.dataset.step));
     else if (event.target === dialog) dialog.close(); // empty area around the image
@@ -115,8 +118,13 @@ if (dialog && links.length > 0) {
     const dx = event.changedTouches[0].clientX - start.clientX;
     const dy = event.changedTouches[0].clientY - start.clientY;
     start = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      justSwiped = true;
+      setTimeout(() => { justSwiped = false; }, 350);
+      step(dx < 0 ? 1 : -1);
+    }
   }, { passive: true });
+  dialog.addEventListener('touchcancel', () => { start = null; }, { passive: true });
 
   dialog.addEventListener('close', () => {
     cancelPending();
