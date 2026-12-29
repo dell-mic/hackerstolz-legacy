@@ -10,11 +10,11 @@
   <link rel="alternate" hreflang="de" href="https://www.hackerstolz.de/galerie/">
   <link rel="alternate" hreflang="en" href="https://www.hackerstolz.de/gallery/">
   <meta name="robots" content="noindex">
-  <script type="module" src="../assets/js/gallery.js?v=2027-01-02"></script>
+  <script type="module" src="../assets/js/gallery.js?v=2027-01-03"></script>
   <link rel="icon" href="../assets/img/favicon-32.jpg" sizes="32x32" type="image/jpeg">
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.jpg">
-  <link rel="stylesheet" href="../assets/css/site.css?v=2027-01-02">
-  <script type="module" src="../assets/js/site.js?v=2026-12-31"></script>
+  <link rel="stylesheet" href="../assets/css/site.css?v=2027-01-03">
+  <script type="module" src="../assets/js/site.js?v=2027-01-03"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
@@ -719,12 +719,16 @@
     </div>
 
     <dialog id="lightbox" aria-label="Image viewer">
+      <button type="button" data-step="-1" aria-label="Previous" title="Previous">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+      </button>
+      <button type="button" data-step="1" aria-label="Next" title="Next">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+      <form method="dialog"><button type="submit" aria-label="Close" title="Close">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button></form>
       <p aria-live="polite"></p>
-      <div class="controls">
-        <button type="button" data-step="-1">Previous</button>
-        <button type="button" data-step="1">Next</button>
-        <form method="dialog"><button type="submit">Close</button></form>
-      </div>
     </dialog>
   </main>
 

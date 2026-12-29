@@ -221,15 +221,56 @@ h3:target, li:target { background: var(--surface); box-shadow: 0 0 0 .4rem var(-
 
 .gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .6rem;
   padding: 0;
   list-style: none;
 }
+@media (min-width: 40rem) {
+  .gallery { gap: 1rem; }
+}
 .gallery li { margin: 0; }
-.gallery a { display: block; border-radius: var(--radius); }
-.gallery img { display: block; width: 100%; height: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius); transition: opacity .15s; }
-.gallery a:hover img, .albums a:hover img { opacity: .88; }
+.gallery a {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: box-shadow .25s ease;
+}
+.gallery a:focus-visible { border-radius: var(--radius); }
+.gallery img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  transition: transform .4s cubic-bezier(.2, .7, .2, 1);
+}
+/* Caption on hover and keyboard focus; the empty alternative keeps it out of the link name */
+.gallery a::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 2.25rem .9rem .7rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, .85), rgba(0, 0, 0, .65) 55%, transparent);
+  color: #fff;
+  font-size: .9rem;
+  line-height: 1.35;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease;
+  content: attr(data-caption);
+  content: attr(data-caption) / "";
+}
+.gallery a:focus-visible::after { opacity: 1; }
+@media (hover: hover) {
+  .gallery a:hover { box-shadow: 0 .4rem 1.4rem rgba(0, 0, 0, .22); }
+  .gallery a:hover img { transform: scale(1.03); }
+  .gallery a:hover::after { opacity: 1; }
+}
+.albums a:hover img { opacity: .88; }
 
 /* Gallery page: table of contents as a sidebar, on small screens as a sticky row */
 .photos > :last-child { max-width: none; }
@@ -248,36 +289,141 @@ h3:target, li:target { background: var(--surface); box-shadow: 0 0 0 .4rem var(-
   .photos > div > h2 { scroll-margin-top: 3rem; }
 }
 
+/* Lightbox: always dark, fills the window. gallery.js adds the images and the class "shown". */
 #lightbox {
+  --gutter: 0rem;
+  --top: calc(4.25rem + env(safe-area-inset-top, 0px));
+  --bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
   width: 100%;
   max-width: 100%;
   height: 100%;
   max-height: 100%;
   margin: 0;
-  padding: 1rem;
+  padding: 0;
   border: 0;
-  background: #100e0b;
-  color: #f1ece3;
+  overflow: hidden;
+  background: #0d0d0d;
+  color: #f4f4f2;
+  color-scheme: dark;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease, overlay .2s allow-discrete, display .2s allow-discrete;
+}
+#lightbox[open] { opacity: 1; pointer-events: auto; }
+@starting-style {
+  #lightbox[open] { opacity: 0; }
+}
+#lightbox::backdrop { background: transparent; }
+/* Touch: swiping does not scroll the page behind the lightbox */
+@media (pointer: coarse) {
+  html:has(#lightbox[open]) { overflow: hidden; }
+}
+/* Enough room beside the image: the buttons do not cover it */
+@media (min-width: 48rem), (orientation: landscape) {
+  #lightbox {
+    --gutter: calc(5rem + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
+    --top: calc(1rem + env(safe-area-inset-top, 0px));
+    --bottom: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+#lightbox img {
+  position: absolute;
+  top: var(--top);
+  right: var(--gutter);
+  bottom: var(--bottom);
+  left: var(--gutter);
+  max-width: calc(100% - 2 * var(--gutter));
+  max-height: calc(100% - var(--top) - var(--bottom));
+  margin: auto;
+  opacity: 0;
+  transform: scale(.96);
+  transition: opacity .16s ease, transform .24s cubic-bezier(.2, .7, .2, 1);
+}
+#lightbox img[data-offset="1"] { transform: translateX(1.5rem); }
+#lightbox img[data-offset="-1"] { transform: translateX(-1.5rem); }
+#lightbox img.shown { opacity: 1; transform: none; transition-duration: .24s; }
+
+/* Only visible when loading takes longer */
+#lightbox.loading::before {
+  position: absolute;
+  top: calc((100% + var(--top) - var(--bottom)) / 2 - 1rem);
+  left: calc(50% - 1rem);
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid rgba(255, 255, 255, .25);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: turn .9s linear infinite;
+  content: "";
+}
+@keyframes turn { to { transform: rotate(1turn); } }
+
+#lightbox::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(var(--bottom) + 2rem);
+  background: linear-gradient(to top, rgba(0, 0, 0, .85), rgba(0, 0, 0, .6) 50%, transparent);
+  pointer-events: none;
+  content: "";
+}
+#lightbox p {
+  position: absolute;
+  right: 0;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  z-index: 1;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin: 0 auto;
+  font-size: 1rem;
+  line-height: 1.4;
   text-align: center;
 }
-#lightbox[open] { display: flex; flex-direction: column; gap: .75rem; }
-#lightbox::backdrop { background: #100e0b; }
-#lightbox img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; }
-#lightbox p { margin: 0; }
-#lightbox .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+#lightbox p span { margin-left: .5rem; color: #b9b9b5; font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
 #lightbox form { margin: 0; }
 #lightbox button {
-  min-height: 2.75rem;
-  padding: .5rem 1.1rem;
-  border: 1px solid #a89f91;
-  border-radius: .4rem;
-  background: transparent;
-  color: inherit;
-  font: inherit;
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 50%;
+  background: rgba(20, 20, 20, .62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
   cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color .15s, border-color .15s, box-shadow .15s;
 }
-#lightbox button:hover { background: #3d382f; }
-#lightbox :focus-visible { outline-color: #ffb067; }
+#lightbox [data-step] { top: calc((100% + var(--top) - var(--bottom)) / 2 - 1.5rem); }
+#lightbox [data-step="-1"] { left: calc(.6rem + env(safe-area-inset-left, 0px)); }
+#lightbox [data-step="1"] { right: calc(.6rem + env(safe-area-inset-right, 0px)); }
+#lightbox [type="submit"] { top: calc(.6rem + env(safe-area-inset-top, 0px)); right: calc(.6rem + env(safe-area-inset-right, 0px)); }
+@media (min-width: 48rem) {
+  #lightbox [data-step="-1"] { left: calc(1rem + env(safe-area-inset-left, 0px)); }
+  #lightbox [data-step="1"], #lightbox [type="submit"] { right: calc(1rem + env(safe-area-inset-right, 0px)); }
+  #lightbox [type="submit"] { top: calc(1rem + env(safe-area-inset-top, 0px)); }
+}
+@media (hover: hover) {
+  #lightbox button:hover { border-color: #f0a35a; background: rgba(20, 20, 20, .85); box-shadow: 0 0 0 1px #f0a35a; }
+}
+#lightbox button:active { background: #000; }
+#lightbox button:focus-visible { border-radius: 50%; outline-color: #f0a35a; }
 
 /* Links to four albums on the landing page */
 
@@ -433,4 +579,9 @@ main > .contact-formal, main > .contact-people { max-width: none; }
 .icon-links a:focus-visible { border-radius: 50%; }
 @media print {
   site-header nav, .toc, .skip-link { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }
+  .gallery a:hover img { transform: none; }
 }
