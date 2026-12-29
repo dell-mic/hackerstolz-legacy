@@ -11,6 +11,7 @@ if (dialog && links.length > 0) {
   let opener = null;
   let current = null; // image on screen
   let pending = null; // image still loading
+  let peeks = []; // the two neighbouring images, ready to slide in
   let timer = 0;
 
   // Runs once the transitions of an element are over; at once if there are none (reduced motion)
@@ -33,9 +34,32 @@ if (dialog && links.length > 0) {
     pending = null;
   };
 
+  const clearPeeks = () => {
+    for (const image of peeks) image.remove();
+    peeks = [];
+  };
+
+  // Keeps the previous and next photo in the DOM beside the current one
+  const ensurePeeks = () => {
+    clearPeeks();
+    if (links.length < 2) return;
+    for (const side of [-1, 1]) {
+      const link = links[(index + side + links.length) % links.length];
+      const { alt } = link.querySelector('img');
+      const image = new Image();
+      image.alt = alt;
+      image.className = 'peek';
+      image.dataset.side = String(side);
+      image.src = link.href;
+      controls.before(image);
+      peeks.push(image);
+    }
+  };
+
   // direction: 1 = next, -1 = previous, 0 = just opened
   const show = (next, direction) => {
     cancelPending();
+    clearPeeks();
     index = (next + links.length) % links.length;
     const link = links[index];
     const { alt } = link.querySelector('img');
@@ -59,6 +83,7 @@ if (dialog && links.length > 0) {
       image.getBoundingClientRect(); // applies the start state, so the transition runs
       image.classList.add('shown');
       current = image;
+      ensurePeeks();
       for (const near of [index + 1, index - 1]) {
         new Image().src = links[(near + links.length) % links.length].href;
       }
@@ -77,6 +102,9 @@ if (dialog && links.length > 0) {
   const clear = () => {
     cancelPending();
     current = null;
+    clearPeeks();
+    dialog.classList.remove('dragging');
+    dialog.style.removeProperty('--drag');
     dialog.querySelectorAll('img').forEach((image) => image.remove());
   };
 
@@ -108,35 +136,50 @@ if (dialog && links.length > 0) {
     if (!event.ctrlKey) event.preventDefault();
   }, { passive: false });
 
-  // Horizontal swipe with one finger: the image follows the finger; pinch-zoom and vertical moves are ignored
+  // Horizontal swipe with one finger: the strip of current image and its two
+  // neighbours follows the finger; pinch-zoom and vertical moves are ignored
   let swipe = null;
+  let animating = false;
 
   const snapBack = () => {
-    const image = current;
-    if (!image) return;
-    image.classList.remove('dragging');
-    requestAnimationFrame(() => {
-      image.style.transform = '';
-      image.style.opacity = '';
+    dialog.classList.remove('dragging');
+    dialog.style.setProperty('--drag', '0px');
+  };
+
+  const commitSwipe = (direction) => {
+    const old = current;
+    const incoming = peeks.find((image) => image.dataset.side === String(direction));
+    if (!old || !incoming) { snapBack(); return; }
+    animating = true;
+    dialog.classList.remove('dragging');
+    dialog.style.setProperty('--drag', `${direction * -100}vw`);
+    afterTransition(incoming, () => {
+      animating = false;
+      if (!dialog.open) return;
+      dialog.classList.add('dragging'); // swap without a second animation
+      dialog.style.removeProperty('--drag');
+      for (const image of peeks) if (image !== incoming) image.remove();
+      peeks = [];
+      old.remove();
+      index = (index + direction + links.length) % links.length;
+      const link = links[index];
+      const { alt } = link.querySelector('img');
+      const counter = document.createElement('span');
+      counter.textContent = `${index + 1}/${links.length}`;
+      caption.replaceChildren(link.dataset.caption ?? alt, ' ', counter);
+      incoming.alt = alt;
+      incoming.classList.remove('peek');
+      incoming.removeAttribute('data-side');
+      incoming.classList.add('shown');
+      current = incoming;
+      incoming.getBoundingClientRect();
+      dialog.classList.remove('dragging');
+      ensurePeeks();
     });
   };
 
-  // Slides the current image out in the swipe direction, then shows the next one
-  const swipeOut = (direction) => {
-    const old = current;
-    if (!old) return;
-    current = null;
-    old.classList.remove('dragging');
-    old.style.transition = 'transform .22s cubic-bezier(.2, .7, .2, 1), opacity .22s ease';
-    old.getBoundingClientRect();
-    old.style.transform = `translateX(${direction * -100}vw)`;
-    old.style.opacity = '0';
-    afterTransition(old, () => old.remove());
-    show(index + direction, direction);
-  };
-
   dialog.addEventListener('touchstart', (event) => {
-    if (event.touches.length !== 1 || event.target.closest('button')) { swipe = null; return; }
+    if (animating || event.touches.length !== 1 || event.target.closest('button')) { swipe = null; return; }
     const touch = event.touches[0];
     swipe = { x: touch.clientX, y: touch.clientY, time: performance.now(), active: false };
   }, { passive: true });
@@ -150,12 +193,11 @@ if (dialog && links.length > 0) {
       if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
       if (Math.abs(dy) > Math.abs(dx) * 1.2) { swipe = null; return; } // vertical: let the browser handle it
       swipe.active = true;
-      current.classList.add('dragging');
+      if (peeks.length === 0) ensurePeeks();
+      dialog.classList.add('dragging');
     }
     event.preventDefault();
-    const progress = Math.min(Math.abs(dx) / dialog.clientWidth, 1);
-    current.style.transform = `translateX(${dx}px)`;
-    current.style.opacity = String(1 - progress * 0.45);
+    dialog.style.setProperty('--drag', `${dx}px`);
   }, { passive: false });
 
   dialog.addEventListener('touchend', (event) => {
@@ -171,7 +213,7 @@ if (dialog && links.length > 0) {
     if (far && Math.abs(dx) > Math.abs(dy) * 1.2) {
       justSwiped = true;
       setTimeout(() => { justSwiped = false; }, 350);
-      swipeOut(dx < 0 ? 1 : -1);
+      commitSwipe(dx < 0 ? 1 : -1);
     } else {
       snapBack();
     }
