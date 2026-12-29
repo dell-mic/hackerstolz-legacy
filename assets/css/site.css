@@ -601,8 +601,39 @@ main > .contact-formal, main > .contact-people { max-width: none; }
 }
 .icon-links a:hover { border-color: var(--accent); background: var(--accent); color: var(--bg); }
 .icon-links a:focus-visible { border-radius: 50%; }
+/* Floating "back to top" button, added by site.js; desktop only */
+.to-top {
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right, 0px));
+  bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+  z-index: 1;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 .25rem .9rem rgba(0, 0, 0, .12);
+  color: var(--text);
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(.5rem);
+  transition: opacity .18s ease, transform .18s ease, background-color .15s, border-color .15s, color .15s, visibility 0s .18s;
+}
+@media (min-width: 48rem) {
+  .to-top { display: flex; }
+}
+.to-top.is-visible { visibility: visible; opacity: 1; pointer-events: auto; transform: none; transition-delay: 0s; }
+.to-top:hover { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+.to-top:focus-visible { border-radius: 50%; }
+
 @media print {
-  site-header nav, .toc, .skip-link { display: none; }
+  site-header nav, .toc, .skip-link, .to-top { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

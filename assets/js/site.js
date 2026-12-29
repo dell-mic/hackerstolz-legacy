@@ -15,6 +15,7 @@ const TEXT = {
     otherHome: 'en/',
     note: 'Hackerstolz e.V. i.L., Mannheim',
     playVideo: 'YouTube-Video abspielen',
+    toTop: 'Nach oben scrollen',
   },
   en: {
     home: 'en/',
@@ -25,6 +26,7 @@ const TEXT = {
     otherHome: 'de/',
     note: 'Hackerstolz e.V. i.L. (in liquidation), Mannheim',
     playVideo: 'Play YouTube video',
+    toTop: 'Back to top',
   },
 };
 
@@ -66,6 +68,26 @@ customElements.define('site-footer', class extends HTMLElement {
         <li><a href="mailto:info@hackerstolz.de">info@hackerstolz.de</a></li>
       </ul>`;
   }
+});
+
+// Back-to-top button on desktop, shown once the visitor has scrolled down.
+// Without JS the button does not exist, which is fine: the header stays reachable.
+const toTop = document.createElement('button');
+toTop.type = 'button';
+toTop.className = 'to-top';
+toTop.setAttribute('aria-label', text.toTop);
+toTop.title = text.toTop;
+toTop.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"></path></svg>';
+document.body.append(toTop);
+
+const toggleToTop = () => toTop.classList.toggle('is-visible', window.scrollY > 600);
+window.addEventListener('scroll', () => requestAnimationFrame(toggleToTop), { passive: true });
+toggleToTop();
+
+toTop.addEventListener('click', () => {
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+  document.querySelector('.skip-link')?.focus({ preventScroll: true });
 });
 
 // Click-to-load YouTube. Without JS, each preview is a plain link to YouTube.
