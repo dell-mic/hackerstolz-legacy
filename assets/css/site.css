@@ -308,6 +308,7 @@ h3:target, li:target { background: var(--surface); box-shadow: 0 0 0 .4rem var(-
   padding: 0;
   border: 0;
   overflow: hidden;
+  overflow: clip; /* the neighbouring photos cannot be scrolled into view */
   background: #0d0d0d;
   color: #f4f4f2;
   color-scheme: dark;
@@ -425,7 +426,7 @@ h3:target, li:target { background: var(--surface); box-shadow: 0 0 0 .4rem var(-
   #lightbox [type="submit"] { top: calc(1rem + env(safe-area-inset-top, 0px)); }
 }
 /* Phones in portrait: arrows sit in the bottom row, beside the caption */
-@media (max-width: 48rem) and (orientation: portrait) {
+@media (max-width: 47.99rem) and (orientation: portrait) {
   #lightbox [data-step] { top: auto; bottom: calc(.7rem + env(safe-area-inset-bottom, 0px)); }
   #lightbox [data-step="-1"] { left: calc(.6rem + env(safe-area-inset-left, 0px)); }
   #lightbox [data-step="1"] { right: calc(.6rem + env(safe-area-inset-right, 0px)); }
